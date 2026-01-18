@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HQR的个人介绍 | 动态模糊版</title>
+    <style>
+        /* 全局样式重置 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+        }
+
+        /* 页面背景 + 动态模糊底层（增加层次感） */
+        body {
+            background: linear-gradient(120deg, #f6d365, #fda085);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow-x: hidden;
+            /* 防止模糊溢出 */
+            position: relative;
+        }
+
+        /* 背景装饰层（用于动态模糊交互） */
+        body::before {
+            content: "";
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: url('https://picsum.photos/id/1068/1920/1080') center/cover no-repeat;
+            opacity: 0.15;
+            filter: blur(10px);
+            z-index: -1;
+            /* 鼠标移动时模糊度变化的过渡 */
+            transition: filter 0.8s ease;
+        }
+
+        /* 鼠标移动时背景模糊度变化 */
+        body:hover::before {
+            filter: blur(15px);
+        }
+
+        /* 个人介绍卡片 - 核心容器（毛玻璃+动态模糊） */
+        .profile-card {
+            /* 毛玻璃核心：背景半透明 + 背景模糊 */
+            background-color: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px); /* 兼容Safari */
+            width: 100%;
+            max-width: 450px;
+            padding: 50px 35px;
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.2); /* 增强毛玻璃质感 */
+            /* 卡片悬浮动画 + 模糊过渡 */
+            transition: all 0.5s ease;
+            /* 初始隐藏，用于渐入动画 */
+            opacity: 0;
+            transform: translateY(30px);
+            animation: cardFadeIn 1s ease forwards 0.3s;
+        }
+
+        /* 卡片悬浮效果：模糊度降低 + 上浮 + 阴影增强 */
+        .profile-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+        }
+
+        /* 名字样式 + 逐字渐入动画 */
+        .name {
+            font-size: 3rem;
+            color: #2c3e50;
+            text-align: center;
+            font-weight: bold;
+            margin-bottom: 20px;
+            position: relative;
+            /* 名字轻微模糊，hover时清晰 */
+            filter: blur(0.5px);
+            transition: filter 0.3s ease;
+        }
+
+        .profile-card:hover .name {
+            filter: blur(0);
+        }
+
+        /* 名字文字动画 */
+        .name span {
+            opacity: 0;
+            animation: textFadeIn 0.6s ease forwards;
+            display: inline-block;
+        }
+
+        /* 给每个字设置不同的动画延迟，实现逐字出现 */
+        .name span:nth-child(1) { animation-delay: 0.5s; }
+        .name span:nth-child(2) { animation-delay: 0.7s; }
+        .name span:nth-child(3) { animation-delay: 0.9s; }
+
+        /* 分割线样式 */
+        .divider {
+            width: 80px;
+            height: 3px;
+            background: linear-gradient(to right, #e67e22, #f39c12);
+            margin: 25px auto;
+            /* 分割线动画 */
+            opacity: 0;
+            animation: lineGrow 1s ease forwards 1s;
+        }
+
+        /* 信息列表样式 */
+        .info-list {
+            list-style: none;
+            padding: 0 20px;
+        }
+
+        /* 单个信息项 - 渐入动画 + 模糊交互 */
+        .info-item {
+            font-size: 1.3rem;
+            color: #34495e;
+            margin: 20px 0;
+            padding: 12px 15px;
+            border-radius: 10px;
+            background-color: rgba(248, 249, 250, 0.6);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            /* 信息项悬浮效果 + 模糊过渡 */
+            transition: all 0.3s ease;
+            opacity: 0;
+            animation: itemFadeIn 0.8s ease forwards;
+            /* 初始轻微模糊 */
+            filter: blur(0.3px);
+        }
+
+        /* 每个信息项不同延迟 */
+        .info-item:nth-child(1) { animation-delay: 1.2s; }
+        .info-item:nth-child(2) { animation-delay: 1.4s; }
+        .info-item:nth-child(3) { animation-delay: 1.6s; }
+
+        /* 信息项悬浮：模糊清除 + 右移 + 背景变色 */
+        .info-item:hover {
+            background-color: rgba(230, 126, 34, 0.15);
+            transform: translateX(8px);
+            filter: blur(0);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+        }
+
+        /* 信息标签样式 */
+        .info-label {
+            color: #7f8c8d;
+            font-weight: 600;
+            margin-right: 10px;
+        }
+
+        /* 星座小图标动效 */
+        .star-sign {
+            display: inline-block;
+            margin-left: 8px;
+            font-size: 1.5rem;
+            /* 天秤座图标旋转动画 */
+            animation: starRotate 5s linear infinite;
+            /* 图标hover模糊反馈 */
+            transition: filter 0.3s ease;
+        }
+
+        .info-item:hover .star-sign {
+            filter: blur(1px) scale(1.1);
+        }
+
+        /* 动画定义 */
+        /* 卡片整体渐入 */
+        @keyframes cardFadeIn {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* 文字渐入 */
+        @keyframes textFadeIn {
+            to { opacity: 1; transform: translateY(0); }
+            from { opacity: 0; transform: translateY(10px); }
+        }
+
+        /* 分割线生长 */
+        @keyframes lineGrow {
+            to { opacity: 1; width: 80px; }
+            from { opacity: 0; width: 0; }
+        }
+
+        /* 信息项渐入 */
+        @keyframes itemFadeIn {
+            to { opacity: 1; transform: translateX(0); }
+            from { opacity: 0; transform: translateX(-20px); }
+        }
+
+        /* 星座图标旋转 */
+        @keyframes starRotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* 移动端适配 */
+        @media (max-width: 480px) {
+            .name { font-size: 2.2rem; }
+            .info-item { font-size: 1.1rem; }
+            .profile-card { padding: 35px 25px; }
+            body::before { filter: blur(8px); }
+        }
+    </style>
+</head>
+<body>
+    <div class="profile-card">
+        <!-- 名字拆分成单个字符，实现逐字动画 -->
+        <h1 class="name">
+            <span>H</span>
+            <span>Q</span>
+            <span>R</span>
+        </h1>
+        <div class="divider"></div>
+        <ul class="info-list">
+            <li class="info-item">
+                <span class="info-label">出生年份：</span>
+                2012年
+            </li>
+            <li class="info-item">
+                <span class="info-label">身份：</span>
+                学生
+            </li>
+            <li class="info-item">
+                <span class="info-label">星座：</span>
+                天秤座
+                <span class="star-sign">♎</span>
+            </li>
+        </ul>
+    </div>
+
+    <!-- 简单JS增强交互 -->
+    <script>
+        // 点击页面任意位置，背景颜色轻微变化 + 模糊度微调
+        document.body.addEventListener('click', () => {
+            const hue = Math.floor(Math.random() * 30) + 30; // 暖色调范围
+            document.body.style.background = `linear-gradient(120deg, hsl(${hue}, 80%, 70%), hsl(${hue+20}, 80%, 65%))`;
+            // 随机调整背景模糊度
+            const blurVal = Math.floor(Math.random() * 6) + 10;
+            document.body.style.setProperty('--bg-blur', `${blurVal}px`);
+            document.querySelector('body::before').style.filter = `blur(${blurVal}px)`;
+        });
+
+        // 鼠标移动时，背景模糊度跟随鼠标位置轻微变化（可选增强效果）
+        document.addEventListener('mousemove', (e) => {
+            const x = e.clientX / window.innerWidth;
+            const blur = 10 + x * 5; // 模糊度在10-15px之间变化
+            document.body.querySelector('::before').style.filter = `blur(${blur}px)`;
+        });
+    </script>
+</body>
+</html>
